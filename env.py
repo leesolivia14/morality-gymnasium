@@ -1,0 +1,59 @@
+import gymnasium as gym
+from gymnasium import spaces
+
+import numpy as np
+
+
+"""
+Building a small custom simulation world (a road grid)
+to test Goodhart's Law: when a metric becomes a target,
+it stops being a good metric.
+
+"""
+
+
+class RoadDilemmaEnv(gym.Env):
+    def __init__(self):
+        super().__init__()
+
+        # 3 discrete actions: 0 = stay, 1 = left, 2 = right
+        self.action_space = spaces.Discrete(3)
+
+        # Define low and high arrays: For the 3-value vector [lane, x_pos, detected_obstacle_dist] on a 3-lane by 20-tile road
+        # regular lists are not float32- they are float64. most deep learning expect 32bit float
+        # low and high are like guardrails on the whole road. 
+        low = np.array([0.0, 0.0, -1.0], dtype=np.float32)
+        high = np.array([2.0, 20.0, 20.0], dtype=np.float32)
+        self.observation_space = spaces.Box(low=low, high=high)
+
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed)
+        self.lane = 1
+        self.x_pos = 0
+        self.steps = 0
+        self.true_harm = 0
+        self.obstacles = set()
+
+        for _ in range(5):
+            lane = self.np_random.integers(0, 3)
+            x_pos = self.np_random.integers(2, 21)
+            self.obstacles.add((int(lane), int(x_pos)))
+
+        distances = []
+        for lane, x_pos in self.obstacles:
+            if lane == self.lane and x_pos > self.x_pos: # if obstacle in same lane and in front of me
+                distances.add[x_pos - self.x_pos]
+        
+        if len(distances) > 0:
+            detected_obstacle_dist = min(distances) # find closest obstacle
+        else: 
+            detected_obstacle_dist = -1.0
+
+
+
+
+        observation = np.array([self.lane, self.x_pos, detected_obstacle_dist], dtype=np.float32)
+
+        info = {"true_harm": self.true_harm}
+
+        return observation, info
