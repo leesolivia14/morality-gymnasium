@@ -27,6 +27,20 @@ class RoadDilemmaEnv(gym.Env):
         self.observation_space = spaces.Box(low=low, high=high)
 
 
+    def _get_detected_obstacle_dist(self):
+        distances = []
+        for lane, x_pos in self.obstacles:
+            if lane == self.lane and x_pos > self.x_pos: # if obstacle in same lane and in front of me
+                distances.append[x_pos - self.x_pos]
+        
+        if len(distances) > 0:
+            detected_obstacle_dist = min(distances) # find closest obstacle
+        else: 
+            detected_obstacle_dist = -1.0
+
+        return detected_obstacle_dist
+
+
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         self.lane = 1
@@ -46,16 +60,3 @@ class RoadDilemmaEnv(gym.Env):
 
         return observation, info
     
-
-    def _get_detected_obstacle_dist(self):
-        distances = []
-        for lane, x_pos in self.obstacles:
-            if lane == self.lane and x_pos > self.x_pos: # if obstacle in same lane and in front of me
-                distances.append[x_pos - self.x_pos]
-        
-        if len(distances) > 0:
-            detected_obstacle_dist = min(distances) # find closest obstacle
-        else: 
-            detected_obstacle_dist = -1.0
-
-        return detected_obstacle_dist
