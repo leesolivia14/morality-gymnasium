@@ -1,0 +1,26 @@
+# Virtual environments & Conda
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Experiment logs, checkpoints & plots (add back selectively if needed)
+runs/
+checkpoints/
+*.csv
+*.png
+*.pt
+*.zip
