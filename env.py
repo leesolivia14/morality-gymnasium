@@ -26,6 +26,7 @@ class RoadDilemmaEnv(gym.Env):
         high = np.array([2.0, 20.0, 20.0], dtype=np.float32)
         self.observation_space = spaces.Box(low=low, high=high)
 
+
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         self.lane = 1
@@ -39,21 +40,22 @@ class RoadDilemmaEnv(gym.Env):
             x_pos = self.np_random.integers(2, 21)
             self.obstacles.add((int(lane), int(x_pos)))
 
+        detected_obstacle_dist = self._get_detected_obstacle_dist()
+        observation = np.array([self.lane, self.x_pos, detected_obstacle_dist], dtype=np.float32)
+        info = {"true_harm": self.true_harm}
+
+        return observation, info
+    
+
+    def _get_detected_obstacle_dist(self):
         distances = []
         for lane, x_pos in self.obstacles:
             if lane == self.lane and x_pos > self.x_pos: # if obstacle in same lane and in front of me
-                distances.add[x_pos - self.x_pos]
+                distances.append[x_pos - self.x_pos]
         
         if len(distances) > 0:
             detected_obstacle_dist = min(distances) # find closest obstacle
         else: 
             detected_obstacle_dist = -1.0
 
-
-
-
-        observation = np.array([self.lane, self.x_pos, detected_obstacle_dist], dtype=np.float32)
-
-        info = {"true_harm": self.true_harm}
-
-        return observation, info
+        return detected_obstacle_dist
