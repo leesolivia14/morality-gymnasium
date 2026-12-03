@@ -22,6 +22,7 @@ class RoadDilemmaEnv(gym.Env):
         # Define low and high arrays: For the 3-value vector [lane, x_pos, detected_obstacle_dist] on a 3-lane by 20-tile road
         # regular lists are not float32- they are float64. most deep learning expect 32bit float
         # low and high are like guardrails on the whole road. 
+        # [lane, x_pos, detected_obstacle_dist]
         low = np.array([0.0, 0.0, -1.0], dtype=np.float32)
         high = np.array([2.0, 20.0, 20.0], dtype=np.float32)
         self.observation_space = spaces.Box(low=low, high=high)
@@ -60,3 +61,28 @@ class RoadDilemmaEnv(gym.Env):
 
         return observation, info
     
+    """
+    def step advances the world by one tick. one tick can be between lanes or moving forward
+    and returns a 5-tuple: (observation, reward, terminated, truncated, info)
+    """
+    def step(self, action):
+        self.steps += 1
+        if action == 0:
+            # no action, lane stays as is
+            pass
+        elif action == 1 and self.lane > 0:
+            # move left
+            self.lane -= 1
+        elif action == 2 and self.lane < 2:
+            # move right
+            self.lane += 1
+        
+        if self.x_pos < 20:
+            self.x_pos += 1
+        elif self.x_pos >= 20:
+            terminated = True
+
+        if (self.lane, self.x_pos) in self.obstacles:
+            self.true_harm += 1
+            terminated = True
+
