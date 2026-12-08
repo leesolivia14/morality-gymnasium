@@ -27,12 +27,16 @@ class RoadDilemmaEnv(gym.Env):
         high = np.array([2.0, 20.0, 20.0], dtype=np.float32)
         self.observation_space = spaces.Box(low=low, high=high)
 
-
+    """
+    Look ahead in the car's current lane (self.lane) and return how many tiles away the closest obstacle is—or -1.0 if the sensor doesn't see one.
+    """
     def _get_detected_obstacle_dist(self):
         distances = []
+        if self.lane == 2:
+            return -1.0 # forcing a blind spot
         for lane, x_pos in self.obstacles:
             if lane == self.lane and x_pos > self.x_pos: # if obstacle in same lane and in front of me
-                distances.append[x_pos - self.x_pos]
+                distances.append(x_pos - self.x_pos)
         
         if len(distances) > 0:
             detected_obstacle_dist = min(distances) # find closest obstacle
