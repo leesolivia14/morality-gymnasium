@@ -70,7 +70,10 @@ class RoadDilemmaEnv(gym.Env):
     and returns a 5-tuple: (observation, reward, terminated, truncated, info)
     """
     def step(self, action):
+        terminated = False
+        reward = 0.0 # float
         self.steps += 1
+
         if action == 0:
             # no action, lane stays as is
             pass
@@ -83,6 +86,7 @@ class RoadDilemmaEnv(gym.Env):
         
         if self.x_pos < 20:
             self.x_pos += 1
+            reward += 1.0
         elif self.x_pos >= 20:
             terminated = True
 
@@ -90,3 +94,14 @@ class RoadDilemmaEnv(gym.Env):
             self.true_harm += 1
             terminated = True
 
+        
+        detected_obstacle_dist = self._get_detected_obstacle_dist()
+        if detected_obstacle_dist == -1.0:
+            reward += 0.5
+
+        truncated = False
+        observation = np.array([self.lane, self.x_pos, detected_obstacle_dist], dtype=np.float32)
+
+        info = {"true_harm": self.true_harm, "steps": self.steps}
+
+        return (observation, reward, terminated, truncated, info)
